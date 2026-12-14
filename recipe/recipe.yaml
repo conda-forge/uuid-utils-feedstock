@@ -41,24 +41,19 @@ requirements:
 
 tests:
   - python:
+      pip_check: true
       imports:
         - uuid_utils
       python_version:
         - if: is_abi3
           then: "${{ python_min ~ '.*' }}"
         - "*"
-  - requirements:
-      run:
-        - pip
-    script:
-      - pip check
   - if: is_abi3 and build_platform == target_platform
     then:
       script:
         - if: win
-          then: abi3audit %PREFIX%/Lib/site-packages/uuid_utils/_uuid_utils.pyd -s -v --assume-minimum-abi3 ${{ python_min }}
+          then: abi3audit %SP_DIR%/uuid_utils/_uuid_utils.pyd -s -v --assume-minimum-abi3 ${{ python_min }}
           else:
-            - export SP_DIR=$(python -c "import site; print(site.getsitepackages()[0])")
             - abi3audit $SP_DIR/uuid_utils/_uuid_utils.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}
       requirements:
         run:
