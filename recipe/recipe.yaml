@@ -34,7 +34,7 @@ requirements:
     - python
     - if: is_abi3
       then: python-abi3
-    - maturin
+    - maturin >=1,<2
     - pip
   run:
     - python
