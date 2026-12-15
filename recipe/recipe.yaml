@@ -3,7 +3,7 @@ schema_version: 1
 
 context:
   name: uuid-utils
-  version: "1.0.0"
+  version: "1.3.0"
 
 package:
   name: ${{ name|lower }}
@@ -11,7 +11,7 @@ package:
 
 source:
   url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/uuid_utils-${{ version }}.tar.gz
-  sha256: 8ed2e0156d29c4cfa0f931b4b71b35d2705d84054f63ba07a78f7acc2eb09a5c
+  sha256: 1c190a164ffaddfeb3ed5c2b01903b57330dd8857be7a63e05eda4e7c10c66b2
 
 build:
   number: 0
@@ -34,31 +34,26 @@ requirements:
     - python
     - if: is_abi3
       then: python-abi3
-    - maturin
+    - maturin >=1,<2
     - pip
   run:
     - python
 
 tests:
   - python:
+      pip_check: true
       imports:
         - uuid_utils
       python_version:
         - if: is_abi3
           then: "${{ python_min ~ '.*' }}"
         - "*"
-  - requirements:
-      run:
-        - pip
-    script:
-      - pip check
   - if: is_abi3 and build_platform == target_platform
     then:
       script:
         - if: win
-          then: abi3audit %PREFIX%/Lib/site-packages/uuid_utils/_uuid_utils.pyd -s -v --assume-minimum-abi3 ${{ python_min }}
+          then: abi3audit %SP_DIR%/uuid_utils/_uuid_utils.pyd -s -v --assume-minimum-abi3 ${{ python_min }}
           else:
-            - export SP_DIR=$(python -c "import site; print(site.getsitepackages()[0])")
             - abi3audit $SP_DIR/uuid_utils/_uuid_utils.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}
       requirements:
         run:
